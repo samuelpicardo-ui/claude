@@ -110,6 +110,7 @@ model Pedido {
   clienteId          String
   cliente            Cliente        @relation(fields: [clienteId], references: [id])
   status             StatusPedido   @default(PENDENTE)
+  estoqueBaixado     Boolean        @default(false)
   dataPedido         DateTime       @default(now())
   formaPagamento     String?
   garantia           String?
