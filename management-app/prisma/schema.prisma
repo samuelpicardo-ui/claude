@@ -1,0 +1,187 @@
+// Prisma schema — Picardo T.I. App de Gestão
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum TipoCliente {
+  PESSOA_FISICA
+  PESSOA_JURIDICA
+}
+
+enum StatusPedido {
+  PENDENTE
+  AGUARDANDO_APROVACAO
+  APROVADO
+  EM_ANDAMENTO
+  AGUARDANDO_PAGAMENTO
+  CONCLUIDO
+  GARANTIA
+  CANCELADO
+}
+
+enum TipoItemPedido {
+  SERVICO
+  PRODUTO
+}
+
+enum TipoFinanceEntry {
+  RECEITA
+  CUSTO
+}
+
+enum StatusReceita {
+  RECEBIDO
+  A_RECEBER
+  EM_ATRASO
+}
+
+enum StatusCusto {
+  PAGO
+  PREVISTO
+  EM_ATRASO
+}
+
+enum StatusCompromisso {
+  AGENDADO
+  CONCLUIDO
+  CANCELADO
+}
+
+model Cliente {
+  id          String      @id @default(cuid())
+  nome        String
+  origem      String?
+  tipo        TipoCliente @default(PESSOA_FISICA)
+  documento   String?
+  email       String?
+  telefones   String? // JSON array de strings, ex: ["(21) 99999-9999"]
+  cep         String?
+  logradouro  String?
+  numero      String?
+  complemento String?
+  bairro      String?
+  cidade      String?
+  estado      String?
+  aniversario DateTime?
+  anotacoes   String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  pedidos     Pedido[]
+  compromissos Compromisso[]
+}
+
+model Produto {
+  id                String       @id @default(cuid())
+  foto              String? // base64 data URL
+  nome              String
+  detalhes          String?
+  codigoBarras      String?      @unique
+  codigoInterno     String?      @unique
+  precoUnitario     Float        @default(0)
+  unidade           String       @default("un")
+  custo             Float        @default(0)
+  estoqueQuantidade Float        @default(0)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  itens             PedidoItem[]
+}
+
+model Servico {
+  id            String       @id @default(cuid())
+  nome          String
+  detalhes      String?
+  precoUnitario Float        @default(0)
+  unidade       String       @default("un")
+  custo         Float        @default(0)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  itens         PedidoItem[]
+}
+
+model Pedido {
+  id                 String         @id @default(cuid())
+  numero             Int            @unique
+  clienteId          String
+  cliente            Cliente        @relation(fields: [clienteId], references: [id])
+  status             StatusPedido   @default(PENDENTE)
+  dataPedido         DateTime       @default(now())
+  formaPagamento     String?
+  garantia           String?
+  enderecoInstalacao String?
+  observacoes        String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  itens              PedidoItem[]
+  financeEntries     FinanceEntry[]
+  compromissos       Compromisso[]
+}
+
+model PedidoItem {
+  id            String         @id @default(cuid())
+  pedidoId      String
+  pedido        Pedido         @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  tipo          TipoItemPedido
+  produtoId     String?
+  produto       Produto?       @relation(fields: [produtoId], references: [id])
+  servicoId     String?
+  servico       Servico?       @relation(fields: [servicoId], references: [id])
+  descricao     String
+  subItens      String? // JSON array de strings (bullets)
+  unidade       String         @default("un")
+  precoUnitario Float          @default(0)
+  custoUnitario Float          @default(0)
+  quantidade    Float          @default(1)
+  ordem         Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model FinanceEntry {
+  id            String          @id @default(cuid())
+  tipo          TipoFinanceEntry
+  descricao     String
+  valor         Float
+  statusReceita StatusReceita?
+  statusCusto   StatusCusto?
+  dataVencimento DateTime
+  dataPagamento DateTime?
+  pedidoId      String?
+  pedido        Pedido?         @relation(fields: [pedidoId], references: [id], onDelete: SetNull)
+  origemManual  Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model Compromisso {
+  id              String            @id @default(cuid())
+  titulo          String
+  dataHora        DateTime
+  duracaoMinutos  Int               @default(60)
+  local           String?
+  notas           String?
+  status          StatusCompromisso @default(AGENDADO)
+  clienteId       String?
+  cliente         Cliente?          @relation(fields: [clienteId], references: [id])
+  pedidoId        String?
+  pedido          Pedido?           @relation(fields: [pedidoId], references: [id])
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}
+
+model EmpresaConfig {
+  id             String  @id @default("default")
+  nome           String  @default("")
+  cnpj           String?
+  endereco       String?
+  telefone       String?
+  email          String?
+  logo           String? // base64 data URL
+  meiosPagamento String?
+  garantiaPadrao String?
+}
