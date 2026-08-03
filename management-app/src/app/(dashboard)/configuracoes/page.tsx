@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { EmpresaConfigForm } from "@/components/empresa-config-form";
 
+export const dynamic = "force-dynamic";
+
 export default async function ConfiguracoesPage() {
   const config = await prisma.empresaConfig.upsert({
     where: { id: "default" },

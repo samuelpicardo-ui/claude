@@ -137,6 +137,7 @@ function ItemsTable({ itens, comFoto }: { itens: ItemPdf[]; comFoto?: boolean })
       {itens.map((item, i) => (
         <View key={i} style={styles.tableRow} wrap={false}>
           <View style={styles.descCell}>
+            {/* eslint-disable-next-line jsx-a11y/alt-text -- Image aqui é o componente de @react-pdf/renderer, não HTML */}
             {comFoto && item.foto && <Image src={item.foto} style={styles.fotoCell} />}
             <View style={styles.descTextWrap}>
               <Text style={styles.descTexto}>{item.descricao}</Text>
@@ -167,6 +168,7 @@ export function OrcamentoDocument({ data }: { data: OrcamentoPdfData }) {
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <View style={styles.headerLeft}>
+            {/* eslint-disable-next-line jsx-a11y/alt-text -- Image aqui é o componente de @react-pdf/renderer, não HTML */}
             {data.empresa.logo && <Image src={data.empresa.logo} style={styles.logo} />}
             <View>
               <Text style={styles.empresaNome}>{data.empresa.nome}</Text>

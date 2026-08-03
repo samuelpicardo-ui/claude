@@ -21,7 +21,7 @@ export async function proxy(request: NextRequest) {
   if (
     PUBLIC_PATHS.includes(pathname) ||
     pathname.startsWith("/_next") ||
-    pathname.startsWith("/icons") ||
+    pathname.startsWith("/icon-") ||
     pathname === "/manifest.webmanifest" ||
     pathname === "/sw.js"
   ) {

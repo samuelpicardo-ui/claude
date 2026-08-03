@@ -2,6 +2,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ClipboardList, Wallet, Users, Package } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const [pedidosAbertos, clientes, produtos, receitaAReceber] = await Promise.all([
     prisma.pedido.count({
